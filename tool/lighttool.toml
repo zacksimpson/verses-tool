@@ -1,7 +1,7 @@
 [tool]
 id = "com.zacksimpson.verses"
 label = "Verses"
-versionCode = 7
+versionCode = 8
 versionName = "1.1.0"
 permissions = ["android.permission.INTERNET"]
 capabilities = []
