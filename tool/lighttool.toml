@@ -1,8 +1,9 @@
 [tool]
 id = "com.zacksimpson.verses"
 label = "Verses"
-versionCode = 8
+versionCode = 9
 versionName = "1.1.0"
+orientation = "portrait"
 permissions = ["android.permission.INTERNET"]
 capabilities = []
 # for the lightos emulator, use the line below and build with -DlightSdk.allowAltServerPackage=true
