@@ -57,7 +57,7 @@ private val DAY_HEADERS = listOf("S", "M", "T", "W", "T", "F", "S")
  */
 class VerseDatePickerScreen(
     sealedActivity: SealedLightActivity,
-) : SimpleLightScreen<Unit>(sealedActivity) {
+) : SimpleLightScreen<Boolean>(sealedActivity) {
 
     // kept on the screen so the month survives opening a day and coming back
     private var viewYear by mutableIntStateOf(LocalDate.now().year)
@@ -100,7 +100,7 @@ class VerseDatePickerScreen(
 
         LightTheme(colors = themeColors) {
             // modal style, X dismisses. swipe-back is off so there's one way out
-            SwipeBackContainer(enabled = false, onSwipeBack = { goBack(Unit) }) {
+            SwipeBackContainer(enabled = false, onSwipeBack = { goBack(false) }) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -158,7 +158,10 @@ class VerseDatePickerScreen(
                                                 if (day != null) {
                                                     it.lightClickable {
                                                         val dateStr = "%04d-%02d-%02d".format(viewYear, viewMonth, day)
-                                                        navigateTo(screenFactory = { VerseForDateScreen(it, dateStr) })
+                                                        navigateTo(
+                                                            screenFactory = { VerseForDateScreen(it, dateStr) },
+                                                            resultCallback = { close -> if (close) goBack(true) },
+                                                        )
                                                     }
                                                 } else {
                                                     it
@@ -190,7 +193,7 @@ class VerseDatePickerScreen(
                 }
 
                 LightBottomBar(
-                    items = listOf(LightBarButton.LightIcon(LightIcons.CLOSE, onClick = { goBack(Unit) })),
+                    items = listOf(LightBarButton.LightIcon(LightIcons.CLOSE, onClick = { goBack(false) })),
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
             }

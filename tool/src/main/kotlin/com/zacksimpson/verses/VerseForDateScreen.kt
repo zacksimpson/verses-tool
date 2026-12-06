@@ -17,13 +17,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import kotlinx.coroutines.flow.first
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.SimpleLightScreen
 import com.thelightphone.sdk.ui.LightBarButton
+import com.thelightphone.sdk.ui.LightBottomBar
 import com.thelightphone.sdk.ui.LightIcon
 import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightScrollView
+import com.thelightphone.sdk.ui.LightSurfaceScheme
 import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.LightTheme
@@ -36,11 +39,12 @@ import com.thelightphone.sdk.ui.lightClickable
 import java.time.LocalDate
 
 /** shows the verse for a specific past date, looked up live with no caching since
- *  this is a low-frequency lookup. */
+ *  this is a low-frequency lookup. no back arrow, since it read as going to the previous
+ *  day. the calendar icon goes back to the calendar and the x closes out to home. */
 class VerseForDateScreen(
     sealedActivity: SealedLightActivity,
     private val dateStr: String,
-) : SimpleLightScreen<Unit>(sealedActivity) {
+) : SimpleLightScreen<Boolean>(sealedActivity) {
 
     @Composable
     override fun Content() {
@@ -89,14 +93,26 @@ class VerseForDateScreen(
         }
 
         LightTheme(colors = themeColors) {
-            SwipeBackContainer(onSwipeBack = { goBack(Unit) }) {
+            SwipeBackContainer(onSwipeBack = { goBack(false) }) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(LightThemeTokens.colors.background),
                 ) {
+                    val recentsIcon = if (LightThemeTokens.surfaceScheme == LightSurfaceScheme.Dark) {
+                        R.drawable.ic_recents_white
+                    } else {
+                        R.drawable.ic_recents_black
+                    }
+
                     LightTopBar(
-                        leftButton = LightBarButton.LightIcon(LightIcons.BACK, onClick = { goBack(Unit) }),
+                        leftButton = LightBarButton.Icon(
+                            painter = painterResource(recentsIcon),
+                            onClick = { goBack(false) },
+                            // same icon and size as the calendar button on home
+                            sizeUnits = 1.5f,
+                            contentDescription = "Back to the calendar",
+                        ),
                         center = LightTopBarCenter.Text(formatDisplayDate(dateStr)),
                         modifier = Modifier.padding(bottom = 0.5f.gridUnitsAsDp()),
                     )
@@ -188,6 +204,16 @@ class VerseForDateScreen(
                             }
                         }
                     }
+
+                    LightBottomBar(
+                        items = listOf(
+                            LightBarButton.LightIcon(
+                                icon = LightIcons.CLOSE,
+                                onClick = { goBack(true) },
+                                contentDescription = "Close",
+                            ),
+                        ),
+                    )
                 }
             }
         }
