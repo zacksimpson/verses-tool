@@ -27,22 +27,23 @@ import com.thelightphone.sdk.ui.lightClickable
  * first screen of the lookup flow, reached from the search icon on the home screen:
  * choose a testament, then a book, a chapter, and finally a verse or range, which
  * hands the resolved passage off to [VerseActionsScreen].
+ * the pickers below have an x that returns true, each screen passes it up to get home.
  */
-class VerseLookupScreen(sealedActivity: SealedLightActivity) : SimpleLightScreen<Unit>(sealedActivity) {
+class VerseLookupScreen(sealedActivity: SealedLightActivity) : SimpleLightScreen<Boolean>(sealedActivity) {
 
     @Composable
     override fun Content() {
         val themeColors by LightThemeController.colors.collectAsState()
 
         LightTheme(colors = themeColors) {
-            SwipeBackContainer(onSwipeBack = { goBack(Unit) }) {
+            SwipeBackContainer(onSwipeBack = { goBack(false) }) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(LightThemeTokens.colors.background),
                 ) {
                     LightTopBar(
-                        leftButton = LightBarButton.LightIcon(LightIcons.BACK, onClick = { goBack(Unit) }),
+                        leftButton = LightBarButton.LightIcon(LightIcons.BACK, onClick = { goBack(false) }),
                         center = LightTopBarCenter.Text("Verse Lookup"),
                         modifier = Modifier.padding(bottom = 1f.gridUnitsAsDp()),
                     )
@@ -50,7 +51,12 @@ class VerseLookupScreen(sealedActivity: SealedLightActivity) : SimpleLightScreen
                     Testament.entries.forEach { testament ->
                         LookupRow(
                             text = testament.displayName,
-                            onClick = { navigateTo(screenFactory = { BibleBookListScreen(it, testament) }) },
+                            onClick = {
+                                navigateTo(
+                                    screenFactory = { BibleBookListScreen(it, testament) },
+                                    resultCallback = { close -> if (close) goBack(true) },
+                                )
+                            },
                         )
                     }
                 }

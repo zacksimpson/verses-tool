@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.SimpleLightScreen
 import com.thelightphone.sdk.ui.LightBarButton
+import com.thelightphone.sdk.ui.LightBottomBar
 import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightScrollView
 import com.thelightphone.sdk.ui.LightText
@@ -56,6 +57,10 @@ internal fun resolvePassageReference(book: String, chapter: Int, anchor: Int, ta
     return if (lo == hi) "$book $chapter:$lo" else "$book $chapter:$lo-$hi"
 }
 
+/** "John 3", then "John 3:16" with a long trailing dash while the range is open. */
+internal fun pickerTitle(book: String, chapter: Int, anchor: Int?): String =
+    if (anchor == null) "$book $chapter" else "$book $chapter:$anchor \u2014"
+
 /**
  * fourth screen of the lookup flow, a grid of verse numbers for [book] [chapter]. the
  * grid is static (BibleBooks' baked-in verse counts) so it renders instantly with no
@@ -66,12 +71,13 @@ internal fun resolvePassageReference(book: String, chapter: Int, anchor: Int, ta
  * tapping a verse number anchors a range start (underlined), tapping another closes the
  * range and resolves it. tapping the anchor again resolves to that single verse.
  * long-pressing a verse skips the range dance and resolves straight to that one verse.
+ * once a verse is anchored the top bar shows an open ended reference.
  */
 class VersePickerScreen(
     sealedActivity: SealedLightActivity,
     private val book: String,
     private val chapter: Int,
-) : SimpleLightScreen<Unit>(sealedActivity) {
+) : SimpleLightScreen<Boolean>(sealedActivity) {
 
     @Composable
     override fun Content() {
@@ -121,15 +127,15 @@ class VersePickerScreen(
         }
 
         LightTheme(colors = themeColors) {
-            SwipeBackContainer(onSwipeBack = { goBack(Unit) }) {
+            SwipeBackContainer(onSwipeBack = { goBack(false) }) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(LightThemeTokens.colors.background),
                 ) {
                     LightTopBar(
-                        leftButton = LightBarButton.LightIcon(LightIcons.BACK, onClick = { goBack(Unit) }),
-                        center = LightTopBarCenter.Text("$book $chapter"),
+                        leftButton = LightBarButton.LightIcon(LightIcons.BACK, onClick = { goBack(false) }),
+                        center = LightTopBarCenter.Text(pickerTitle(book, chapter, rangeStart)),
                         modifier = Modifier.padding(bottom = 1f.gridUnitsAsDp()),
                     )
 
@@ -194,6 +200,19 @@ class VersePickerScreen(
                                 }
                             }
                         }
+                    }
+
+                    // hidden while loading so it doesn't linger on the way to the passage
+                    if (resolveState !is ResolveState.Resolving) {
+                        LightBottomBar(
+                            items = listOf(
+                                LightBarButton.LightIcon(
+                                    icon = LightIcons.CLOSE,
+                                    onClick = { goBack(true) },
+                                    contentDescription = "Close",
+                                ),
+                            ),
+                        )
                     }
                 }
             }

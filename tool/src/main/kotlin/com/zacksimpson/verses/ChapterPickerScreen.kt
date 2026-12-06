@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.SimpleLightScreen
 import com.thelightphone.sdk.ui.LightBarButton
+import com.thelightphone.sdk.ui.LightBottomBar
 import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightScrollView
 import com.thelightphone.sdk.ui.LightText
@@ -41,7 +42,7 @@ private const val CHAPTER_GRID_COLUMNS = 3
 class ChapterPickerScreen(
     sealedActivity: SealedLightActivity,
     private val book: String,
-) : SimpleLightScreen<Unit>(sealedActivity) {
+) : SimpleLightScreen<Boolean>(sealedActivity) {
 
     @Composable
     override fun Content() {
@@ -53,14 +54,14 @@ class ChapterPickerScreen(
         var isJumpingToChapter by remember { mutableStateOf(false) }
 
         LightTheme(colors = themeColors) {
-            SwipeBackContainer(onSwipeBack = { goBack(Unit) }) {
+            SwipeBackContainer(onSwipeBack = { goBack(false) }) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(LightThemeTokens.colors.background),
                 ) {
                     LightTopBar(
-                        leftButton = LightBarButton.LightIcon(LightIcons.BACK, onClick = { goBack(Unit) }),
+                        leftButton = LightBarButton.LightIcon(LightIcons.BACK, onClick = { goBack(false) }),
                         center = LightTopBarCenter.Text(book),
                         modifier = Modifier.padding(bottom = 1f.gridUnitsAsDp()),
                     )
@@ -84,6 +85,7 @@ class ChapterPickerScreen(
                                                         onClick = {
                                                             navigateTo(
                                                                 screenFactory = { VersePickerScreen(it, book, chapter) },
+                                                                resultCallback = { close -> if (close) goBack(true) },
                                                             )
                                                         },
                                                         onLongClick = {
@@ -117,6 +119,16 @@ class ChapterPickerScreen(
                             }
                         }
                     }
+
+                    LightBottomBar(
+                        items = listOf(
+                            LightBarButton.LightIcon(
+                                icon = LightIcons.CLOSE,
+                                onClick = { goBack(true) },
+                                contentDescription = "Close",
+                            ),
+                        ),
+                    )
                 }
             }
         }

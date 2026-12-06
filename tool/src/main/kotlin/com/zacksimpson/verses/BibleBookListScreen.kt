@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.SimpleLightScreen
 import com.thelightphone.sdk.ui.LightBarButton
+import com.thelightphone.sdk.ui.LightBottomBar
 import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightScrollView
 import com.thelightphone.sdk.ui.LightText
@@ -30,7 +31,7 @@ import com.thelightphone.sdk.ui.lightClickable
 class BibleBookListScreen(
     sealedActivity: SealedLightActivity,
     private val testament: Testament,
-) : SimpleLightScreen<Unit>(sealedActivity) {
+) : SimpleLightScreen<Boolean>(sealedActivity) {
 
     @Composable
     override fun Content() {
@@ -38,14 +39,14 @@ class BibleBookListScreen(
         val books = remember(testament) { BibleBooks.all.filter { it.testament == testament } }
 
         LightTheme(colors = themeColors) {
-            SwipeBackContainer(onSwipeBack = { goBack(Unit) }) {
+            SwipeBackContainer(onSwipeBack = { goBack(false) }) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(LightThemeTokens.colors.background),
                 ) {
                     LightTopBar(
-                        leftButton = LightBarButton.LightIcon(LightIcons.BACK, onClick = { goBack(Unit) }),
+                        leftButton = LightBarButton.LightIcon(LightIcons.BACK, onClick = { goBack(false) }),
                         center = LightTopBarCenter.Text(testament.displayName),
                         modifier = Modifier.padding(bottom = 1f.gridUnitsAsDp()),
                     )
@@ -61,13 +62,26 @@ class BibleBookListScreen(
                                     BookRow(
                                         name = book.name,
                                         onClick = {
-                                            navigateTo(screenFactory = { ChapterPickerScreen(it, book.name) })
+                                            navigateTo(
+                                                screenFactory = { ChapterPickerScreen(it, book.name) },
+                                                resultCallback = { close -> if (close) goBack(true) },
+                                            )
                                         },
                                     )
                                 }
                             }
                         }
                     }
+
+                    LightBottomBar(
+                        items = listOf(
+                            LightBarButton.LightIcon(
+                                icon = LightIcons.CLOSE,
+                                onClick = { goBack(true) },
+                                contentDescription = "Close",
+                            ),
+                        ),
+                    )
                 }
             }
         }
