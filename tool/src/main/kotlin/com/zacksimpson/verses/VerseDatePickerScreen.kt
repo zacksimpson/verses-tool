@@ -51,7 +51,7 @@ private val MONTH_NAMES = listOf(
 private val DAY_HEADERS = listOf("S", "M", "T", "W", "T", "F", "S")
 
 /**
- * calendar month picker for browsing past verses. always opens on the current month. it
+ * calendar month picker for browsing past verses. opens on the current month. it
  * never goes into the future: the forward chevron does nothing on the current month, and
  * future days are blank instead of grayed out.
  */
@@ -59,13 +59,14 @@ class VerseDatePickerScreen(
     sealedActivity: SealedLightActivity,
 ) : SimpleLightScreen<Unit>(sealedActivity) {
 
+    // kept on the screen so the month survives opening a day and coming back
+    private var viewYear by mutableIntStateOf(LocalDate.now().year)
+    private var viewMonth by mutableIntStateOf(LocalDate.now().monthValue) // 1-12
+
     @Composable
     override fun Content() {
         val themeColors by LightThemeController.colors.collectAsState()
         val today = remember { LocalDate.now() }
-        var viewYear by remember { mutableIntStateOf(today.year) }
-        var viewMonth by remember { mutableIntStateOf(today.monthValue) } // 1-12
-
         fun prevMonth() {
             if (viewMonth == 1) {
                 viewMonth = 12
