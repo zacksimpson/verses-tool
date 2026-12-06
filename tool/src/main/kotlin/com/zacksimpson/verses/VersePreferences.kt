@@ -25,8 +25,16 @@ internal object VersePreferences {
     val YOUVERSION_APP_KEY = stringPreferencesKey("youversion_app_key")
 }
 
-internal fun Preferences.selectedTranslation(): Translation =
-    Translation.fromNameOrDefault(this[VersePreferences.SELECTED_TRANSLATION])
+/** the picked translation. if nothing was picked, esv for anyone who already saved
+ *  an esv key, otherwise one that works without a key */
+internal fun Preferences.selectedTranslation(): Translation {
+    val stored = this[VersePreferences.SELECTED_TRANSLATION]
+    return when {
+        stored != null -> Translation.fromNameOrDefault(stored)
+        ApiKeyService.Esv.isSetIn(this) -> Translation.ESV
+        else -> Translation.FIRST_RUN
+    }
+}
 
 internal fun Preferences.cachedTranslation(): Translation =
     Translation.fromNameOrDefault(this[VersePreferences.CACHED_TRANSLATION])

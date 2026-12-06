@@ -46,4 +46,24 @@ class VersePreferencesTest {
         )
         assertEquals(0, prefs.cachedVerseCount(Translation.ESV))
     }
+
+    @Test
+    fun `a new install starts on a translation that needs no key`() {
+        assertEquals(Translation.BSB, preferencesOf().selectedTranslation())
+    }
+
+    @Test
+    fun `a saved esv key keeps esv when nothing was picked`() {
+        val prefs = preferencesOf(VersePreferences.ESV_API_KEY to "key")
+        assertEquals(Translation.ESV, prefs.selectedTranslation())
+    }
+
+    @Test
+    fun `a picked translation wins over a saved esv key`() {
+        val prefs = preferencesOf(
+            VersePreferences.ESV_API_KEY to "key",
+            VersePreferences.SELECTED_TRANSLATION to Translation.KJV.name,
+        )
+        assertEquals(Translation.KJV, prefs.selectedTranslation())
+    }
 }

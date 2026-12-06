@@ -98,8 +98,11 @@ enum class Translation(
     companion object {
         val DEFAULT = ESV
 
-        /** old cached preferences predate this feature and have no stored translation,
-         *  treat that as ESV since it was the only option then. */
+        /** what a new install starts on, needs no api key */
+        val FIRST_RUN = BSB
+
+        /** old caches, notes and bookmarks have no stored translation,
+         *  treat those as ESV since it was the only option then. */
         fun fromNameOrDefault(name: String?): Translation =
             name?.let { stored -> entries.firstOrNull { it.name == stored } } ?: DEFAULT
     }
