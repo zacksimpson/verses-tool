@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 internal fun Translation.apiKeyService(): ApiKeyService? = when (source) {
     is TranslationSource.Esv -> ApiKeyService.Esv
     is TranslationSource.YouVersion -> ApiKeyService.YouVersion
+    is TranslationSource.ApiBible -> ApiKeyService.ApiBible
     is TranslationSource.PublicDomain -> null
 }
 

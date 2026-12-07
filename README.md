@@ -24,19 +24,23 @@ A focused Bible reading tool for the Light Phone III, built with the official [L
 * English Standard Version (ESV)
 * New International Version (NIV)
 * New American Standard Bible (NASB)
+* New Living Translation (NLT)
+* Christian Standard Bible (CSB)
+* New King James Version (NKJV)
 * King James Version (KJV)
 * Berean Standard Bible (BSB)
 * (More to come!)
 
 ### API Keys
-KJV and BSB are public domain and work out of the box. ESV, NIV and NASB need a key of your own, which are freely available to anyone who apply. Entered in **Settings → Translations → API Keys**. 
+KJV and BSB are public domain and work out of the box. The rest need a key of your own, which are freely available to anyone who applies. Entered in **Settings → Translations → API Keys**. 
 * ESV: [Setup Guide](https://zacksimpson.github.io/verses-tool/guides/esv/)
 * NIV and NASB: [Setup Guide](https://zacksimpson.github.io/verses-tool/guides/niv-nasb/)
+* NLT, CSB and NKJV: [Setup Guide](https://zacksimpson.github.io/verses-tool/guides/api-bible/)
 
 QR codes to the guides are accessible inside the tool. Each guide only takes about 5 minutes to set up one time. 
 
 ### Privacy
-Verses has no analytics, tracking or ads. The only data that leaves your device is the verse reference you request, sent with your key to the translation's service (api.esv.org, api.youversion.com, or bible.helloao.org for KJV and BSB). Keys are stored only on your device and are only sent to the service they belong to.
+Verses has no analytics, tracking or ads. The only data that leaves your device is the verse reference you request, sent with your key to the translation's service (api.esv.org, api.youversion.com, rest.api.bible, or bible.helloao.org for KJV and BSB). Keys are stored only on your device and are only sent to the service they belong to.
 
 ---
 
@@ -67,3 +71,4 @@ If any of my tools have been useful to you, I'd love to hear from you! Feel free
 * [The Light Phone](https://www.thelightphone.com) – for building a phone worth making tools for
 * [Crossway](https://www.crossway.org) – for the ESV® Bible text, made available via the [ESV API](https://api.esv.org)
 * [YouVersion Platform](https://platform.youversion.com) – for the NIV® and NASB® Bible translations, made available via the [YouVersion API](https://developers.youversion.com/api/data-exchange)
+* [API.Bible](https://api.bible) – for the NLT®, CSB® and NKJV® Bible translations

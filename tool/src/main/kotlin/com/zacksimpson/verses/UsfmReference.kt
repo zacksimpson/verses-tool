@@ -1,9 +1,9 @@
 package com.zacksimpson.verses
 
 /**
- * converts VerseCatalog's "Book Chapter:Verse[-Verse]" references into youversion
- * passage ids. esv takes natural-language references directly, so this is only needed
- * for youversion.
+ * converts VerseCatalog's "Book Chapter:Verse[-Verse]" references into youversion and
+ * api.bible passage ids. esv takes natural-language references directly, so this is only
+ * needed for those two.
  *
  * range syntax is the short form confirmed against the live api, "EPH.2.8-9" not
  * "EPH.2.8-EPH.2.9", which matches VerseCatalog anyway since none of its ranges cross
@@ -94,6 +94,14 @@ internal object UsfmReference {
      *  and chapter instead of a full reference. */
     fun bookCode(bookName: String): String =
         BOOK_CODES[bookName] ?: error("Unknown book name '$bookName'")
+
+    /** api.bible rejects youversion's short range form, it needs the book/chapter
+     *  repeated on both ends, e.g. "JHN.3.1-JHN.3.16" rather than "JHN.3.1-16". */
+    fun toApiBiblePassageId(reference: String): String {
+        val range = parseRange(toPassageId(reference))
+        val start = "${range.bookCode}.${range.chapter}.${range.startVerse}"
+        return if (range.startVerse == range.endVerse) start else "$start-${range.bookCode}.${range.chapter}.${range.endVerse}"
+    }
 
     /** splits a usfm passage id into its book/chapter/verse-range parts, e.g. "JHN.3.16"
      *  or "JHN.3.16-18". generic parsing, not tied to any one backend. */

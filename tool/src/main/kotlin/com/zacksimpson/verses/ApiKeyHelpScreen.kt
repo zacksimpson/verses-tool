@@ -44,6 +44,7 @@ enum class ApiKeyService(
 ) {
     Esv(title = "ESV API Key", preferenceKey = VersePreferences.ESV_API_KEY),
     YouVersion(title = "YouVersion App Key", preferenceKey = VersePreferences.YOUVERSION_APP_KEY),
+    ApiBible(title = "API.Bible Key", preferenceKey = VersePreferences.API_BIBLE_KEY),
 }
 
 // both services route to the same guide, which lets you pick your translation there,

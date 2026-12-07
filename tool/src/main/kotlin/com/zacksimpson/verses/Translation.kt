@@ -19,6 +19,12 @@ sealed interface TranslationSource {
             "same way as above."
     }
 
+    data class ApiBible(val bibleId: String) : TranslationSource {
+        override val usageNote = "Verse text is fetched through API.Bible, under the publisher's " +
+            "terms for free, non-commercial use, once per day and cached on-device the same way as " +
+            "above."
+    }
+
     /** public domain text, unlike esv/youversion has no rate limit or storage
      *  restriction, so it's the only source that supports fetching a whole chapter.
      *  both providers come from bible.helloao.org under different translation ids. */
@@ -75,6 +81,34 @@ enum class Translation(
             "Foundation. Used by permission. All rights reserved. www.Lockman.org",
         trademarkNotice = "\"NASB\" and \"New American Standard Bible\" are registered trademarks of " +
             "The Lockman Foundation.",
+    ),
+    NLT(
+        abbreviation = "NLT",
+        displayName = "New Living Translation",
+        source = TranslationSource.ApiBible(bibleId = "d6e14a625393b4da-01"),
+        copyrightNotice = "Scripture quotations are from the Holy Bible, New Living Translation, " +
+            "copyright © 1996, 2004, 2015 by Tyndale House Foundation. Used by permission of Tyndale " +
+            "House Publishers, Carol Stream, Illinois 60188. All rights reserved.",
+        trademarkNotice = "\"NLT\" and \"New Living Translation\" are registered trademarks of " +
+            "Tyndale House Publishers.",
+    ),
+    CSB(
+        abbreviation = "CSB",
+        displayName = "Christian Standard Bible",
+        source = TranslationSource.ApiBible(bibleId = "a556c5305ee15c3f-01"),
+        copyrightNotice = "Scripture quotations marked CSB have been taken from the Christian " +
+            "Standard Bible®, copyright © 2017 by Holman Bible Publishers. Used by permission.",
+        trademarkNotice = "\"Christian Standard Bible\" and \"CSB\" are federally registered " +
+            "trademarks of Holman Bible Publishers.",
+    ),
+    NKJV(
+        abbreviation = "NKJV",
+        displayName = "New King James Version",
+        source = TranslationSource.ApiBible(bibleId = "63097d2a0a2f7db3-01"),
+        copyrightNotice = "Scripture quotations are taken from the New King James Version®, " +
+            "copyright © 1982 by Thomas Nelson. Used by permission. All rights reserved.",
+        trademarkNotice = "\"NKJV\" and \"New King James Version\" are registered trademarks of " +
+            "Thomas Nelson.",
     ),
     KJV(
         abbreviation = "KJV",
