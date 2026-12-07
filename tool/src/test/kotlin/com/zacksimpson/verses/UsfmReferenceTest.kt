@@ -38,4 +38,10 @@ class UsfmReferenceTest {
         assertEquals(PassageRange("JHN", 3, 16, 16), UsfmReference.parseRange("JHN.3.16"))
         assertEquals(PassageRange("EPH", 2, 8, 9), UsfmReference.parseRange("EPH.2.8-9"))
     }
+
+    @Test
+    fun `builds api_bible's long range form instead of youversion's short dash form`() {
+        assertEquals("JHN.3.16", UsfmReference.toApiBiblePassageId("John 3:16"))
+        assertEquals("EPH.2.8-EPH.2.9", UsfmReference.toApiBiblePassageId("Ephesians 2:8-9"))
+    }
 }

@@ -15,10 +15,12 @@ import kotlinx.coroutines.flow.first
 internal class VerseFetcher(private val dataStore: DataStore<Preferences>) {
     private val esvApiLazy = lazy { EsvApi() }
     private val youVersionApiLazy = lazy { YouVersionApi() }
+    private val apiBibleApiLazy = lazy { ApiBibleApi() }
     private val helloAoKjvLazy = lazy { HelloAoApi(PublicDomainProvider.KJV.translationId) }
     private val helloAoBsbLazy = lazy { HelloAoApi(PublicDomainProvider.BSB.translationId) }
     private val esvApi by esvApiLazy
     private val youVersionApi by youVersionApiLazy
+    private val apiBibleApi by apiBibleApiLazy
     private val helloAoKjvApi by helloAoKjvLazy
     private val helloAoBsbApi by helloAoBsbLazy
 
@@ -30,10 +32,12 @@ internal class VerseFetcher(private val dataStore: DataStore<Preferences>) {
     // read on every call so a key entered in settings applies without a restart
     private suspend fun esvKey() = dataStore.data.first()[VersePreferences.ESV_API_KEY].orEmpty()
     private suspend fun youVersionKey() = dataStore.data.first()[VersePreferences.YOUVERSION_APP_KEY].orEmpty()
+    private suspend fun apiBibleKey() = dataStore.data.first()[VersePreferences.API_BIBLE_KEY].orEmpty()
 
     suspend fun isConfigured(translation: Translation): Boolean = when (translation.source) {
         is TranslationSource.Esv -> esvKey().isNotBlank()
         is TranslationSource.YouVersion -> youVersionKey().isNotBlank()
+        is TranslationSource.ApiBible -> apiBibleKey().isNotBlank()
         // both public domain providers are free and keyless, always configured
         is TranslationSource.PublicDomain -> true
     }
@@ -45,6 +49,9 @@ internal class VerseFetcher(private val dataStore: DataStore<Preferences>) {
         is TranslationSource.YouVersion ->
             "Add your YouVersion app key in Settings → Translations → API Keys to use this " +
                 "translation. Get a free key at platform.youversion.com."
+        is TranslationSource.ApiBible ->
+            "Add your API.Bible key in Settings → Translations → API Keys to use this " +
+                "translation. Get a free key at api.bible."
         // isConfigured() is always true here, so this message never actually shows
         is TranslationSource.PublicDomain -> ""
     }
@@ -53,6 +60,7 @@ internal class VerseFetcher(private val dataStore: DataStore<Preferences>) {
         when (val source = translation.source) {
             is TranslationSource.Esv -> esvApi.fetchVerseText(esvKey(), reference)
             is TranslationSource.YouVersion -> youVersionApi.fetchVerseText(youVersionKey(), source.versionId, reference)
+            is TranslationSource.ApiBible -> apiBibleApi.fetchVerseText(apiBibleKey(), source.bibleId, reference)
             is TranslationSource.PublicDomain -> helloAoApi(source.provider).fetchVerseText(reference)
         }
 
@@ -63,15 +71,16 @@ internal class VerseFetcher(private val dataStore: DataStore<Preferences>) {
             is TranslationSource.PublicDomain -> helloAoApi(source.provider).fetchVerses(reference)
             is TranslationSource.Esv -> esvApi.fetchVerses(esvKey(), reference)
             is TranslationSource.YouVersion -> youVersionApi.fetchVerses(youVersionKey(), source.versionId, reference)
+            is TranslationSource.ApiBible -> apiBibleApi.fetchVerses(apiBibleKey(), source.bibleId, reference)
         }
 
     /** only public domain text has no rate limit or storage restriction to protect, so
-     *  it's the only source a whole chapter can be fetched from. esv and youversion fail
-     *  outright here, no continuous chapter browsing in copyrighted translations. */
+     *  it's the only source a whole chapter can be fetched from. every copyrighted source
+     *  fails outright here, no continuous chapter browsing in copyrighted translations. */
     suspend fun fetchChapter(translation: Translation, book: String, chapter: Int): Result<BibleChapter> =
         when (val source = translation.source) {
             is TranslationSource.PublicDomain -> helloAoApi(source.provider).fetchChapter(book, chapter)
-            is TranslationSource.Esv, is TranslationSource.YouVersion ->
+            is TranslationSource.Esv, is TranslationSource.YouVersion, is TranslationSource.ApiBible ->
                 Result.failure(
                     UnsupportedOperationException(
                         "Chapter browsing isn't available for ${translation.abbreviation}; " +
@@ -87,7 +96,7 @@ internal class VerseFetcher(private val dataStore: DataStore<Preferences>) {
     suspend fun fetchWholeChapter(translation: Translation, book: String, chapter: Int): Result<List<VerseSegment>> =
         when (translation.source) {
             is TranslationSource.PublicDomain -> fetchChapter(translation, book, chapter).map { it.verses }
-            is TranslationSource.Esv, is TranslationSource.YouVersion -> {
+            is TranslationSource.Esv, is TranslationSource.YouVersion, is TranslationSource.ApiBible -> {
                 val verseCount = BibleBooks.all.firstOrNull { it.name == book }
                     ?.versesPerChapter?.getOrNull(chapter - 1)
                     ?: return Result.failure(IllegalArgumentException("Unknown book/chapter '$book $chapter'."))
@@ -98,6 +107,7 @@ internal class VerseFetcher(private val dataStore: DataStore<Preferences>) {
     fun close() {
         if (esvApiLazy.isInitialized()) esvApi.close()
         if (youVersionApiLazy.isInitialized()) youVersionApi.close()
+        if (apiBibleApiLazy.isInitialized()) apiBibleApi.close()
         if (helloAoKjvLazy.isInitialized()) helloAoKjvApi.close()
         if (helloAoBsbLazy.isInitialized()) helloAoBsbApi.close()
     }

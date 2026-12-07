@@ -23,6 +23,8 @@ internal object VersePreferences {
     // user-entered api keys, stored in the tool's private datastore and never shown back
     val ESV_API_KEY = stringPreferencesKey("esv_api_key")
     val YOUVERSION_APP_KEY = stringPreferencesKey("youversion_app_key")
+    // one key covers nlt, csb and nkjv, they're all licensed on the same api.bible account
+    val API_BIBLE_KEY = stringPreferencesKey("api_bible_key")
 }
 
 /** the picked translation. if nothing was picked, esv for anyone who already saved

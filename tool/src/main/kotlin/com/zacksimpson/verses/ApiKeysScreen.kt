@@ -79,9 +79,15 @@ class ApiKeysScreen(sealedActivity: SealedLightActivity) : SimpleLightScreen<Uni
                                     value = status(VersePreferences.YOUVERSION_APP_KEY),
                                     onClick = { openKey(ApiKeyService.YouVersion) },
                                 )
+                                SettingsValueRow(
+                                    label = "API.Bible Key",
+                                    value = status(VersePreferences.API_BIBLE_KEY),
+                                    onClick = { openKey(ApiKeyService.ApiBible) },
+                                )
                                 LightText(
-                                    text = "ESV needs its own key. NIV and NASB need a YouVersion key. KJV and " +
-                                        "BSB work without one. Keys stay on this device.",
+                                    text = "ESV needs its own key. NIV and NASB need a YouVersion key. NLT, " +
+                                        "CSB, and NKJV share one API.Bible key. KJV and BSB work without one. " +
+                                        "Keys stay on this device.",
                                     variant = LightTextVariant.Fine,
                                     modifier = Modifier.padding(vertical = 1f.gridUnitsAsDp()),
                                 )
@@ -107,6 +113,10 @@ internal suspend fun apiKeyIsRejected(service: ApiKeyService, key: String): Bool
         }
         ApiKeyService.YouVersion -> YouVersionApi().let { api ->
             try { api.fetchVerseText(key, 111, "John 3:16") } finally { api.close() }
+        }
+        ApiKeyService.ApiBible -> ApiBibleApi().let { api ->
+            val bibleId = (Translation.NLT.source as TranslationSource.ApiBible).bibleId
+            try { api.fetchVerseText(key, bibleId, "John 3:16") } finally { api.close() }
         }
     }
     return result.exceptionOrNull()?.let(::isKeyRejection) ?: false
