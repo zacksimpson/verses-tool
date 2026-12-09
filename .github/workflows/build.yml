@@ -17,6 +17,22 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Get sdk version
+        run: echo "SDK_VERSION=$(grep '^sdkVersion=' gradle.properties | cut -d= -f2)" >> $GITHUB_ENV
+
+      # the tool builds inside the light sdk, this repo only holds the tool
+      - name: Setup light sdk
+        uses: actions/checkout@v4
+        with:
+          repository: lightphone/light-sdk
+          ref: v${{ env.SDK_VERSION }}
+          path: light-sdk
+
+      - name: Add the tool to the sdk
+        run: |
+          rm -rf light-sdk/tool
+          cp -r tool light-sdk/tool
+
       - name: Setup JDK 17
         uses: actions/setup-java@v4
         with:
@@ -26,12 +42,9 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
       - name: Write local.properties
         run: |
-          echo "sdk.dir=$ANDROID_HOME" >> local.properties
+          echo "sdk.dir=$ANDROID_HOME" >> light-sdk/local.properties
 
       - name: Get app info
         run: |
@@ -39,12 +52,13 @@ jobs:
           echo "APP_NAME=verses" >> $GITHUB_ENV
 
       - name: Build release APK
+        working-directory: light-sdk
         run: ./gradlew :tool:assembleRelease
 
       - name: Rename APK
         run: |
           mkdir -p release
-          cp tool/build/outputs/apk/release/tool-release.apk "release/${APP_NAME}_${VERSION}.apk"
+          cp light-sdk/tool/build/outputs/apk/release/tool-release.apk "release/${APP_NAME}_${VERSION}.apk"
 
       - name: Generate changelog
         run: |

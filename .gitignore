@@ -1,56 +1,16 @@
-.gradle
+# gradle / android build output
 build/
-!gradle/wrapper/gradle-wrapper.jar
-!**/src/main/**/build/
-!**/src/test/**/build/
-local.properties
-local/
+.gradle/
+.kotlin/
+*.apk
+*.aab
 
-### IntelliJ IDEA ###
+# ide
 .idea/
-*.iws
 *.iml
-*.ipr
-out/
-!**/src/main/**/out/
-!**/src/test/**/out/
+local.properties
 
-### Kotlin ###
-.kotlin
-
-### Eclipse ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
-!/builder/bin/
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-
-### VS Code ###
-.vscode/
-
-### Mac OS ###
+# macos
 .DS_Store
 
-### Clanker ###
 .claude/
-
-### Python (builder/) ###
-__pycache__/
-*.py[cod]
-.pytest_cache/
-
-### Signing keys ###
-/signer/keys/

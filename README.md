@@ -47,14 +47,12 @@ Verses has no analytics, tracking or ads. The only data that leaves your device 
 <details>
 <summary><strong>Building from Source</strong></summary>
 
-Open in Android Studio, or build from the command line:
+This repo holds only the tool. To build it, check out the [Light SDK](https://github.com/lightphone/light-sdk)
+at the version in `gradle.properties`, replace its `tool/` folder with this one, then run:
 
 ```
 ./gradlew :tool:assembleDebug
 ```
-
-This repo is the Light SDK with Verses as the `tool` module, so everything outside `tool/` is
-unmodified upstream. See `docs/` for the emulator and sideloading instructions.
 
 </details>
 
