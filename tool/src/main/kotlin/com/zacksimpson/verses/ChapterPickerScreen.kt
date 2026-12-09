@@ -62,7 +62,7 @@ class ChapterPickerScreen(
                 ) {
                     LightTopBar(
                         leftButton = LightBarButton.LightIcon(LightIcons.BACK, onClick = { goBack(false) }),
-                        center = LightTopBarCenter.Text(book),
+                        center = LightTopBarCenter.Text(bookTitle(book)),
                         modifier = Modifier.padding(bottom = 1f.gridUnitsAsDp()),
                     )
 

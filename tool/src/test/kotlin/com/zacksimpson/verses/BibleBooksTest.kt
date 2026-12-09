@@ -53,4 +53,10 @@ class BibleBooksTest {
         assertEquals(2, versesIn("Psalm", 117)) // shortest chapter in the Bible
         assertEquals(176, versesIn("Psalm", 119)) // longest chapter in the Bible
     }
+
+    @Test
+    fun `the book of psalms is plural, other names are unchanged`() {
+        assertEquals("Psalms", bookTitle("Psalm"))
+        assertEquals("John", bookTitle("John"))
+    }
 }

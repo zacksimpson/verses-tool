@@ -89,3 +89,6 @@ internal object BibleBooks {
         BibleBook("Revelation", Testament.NEW, listOf(20, 29, 22, 11, 14, 17, 17, 13, 21, 11, 19, 17, 18, 20, 8, 21, 18, 24, 21, 15, 27, 21)),
     )
 }
+
+/** what to call a book as a whole. references keep the singular, "Psalm 23". */
+internal fun bookTitle(name: String): String = if (name == "Psalm") "Psalms" else name

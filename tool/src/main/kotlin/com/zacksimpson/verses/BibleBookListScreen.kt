@@ -60,7 +60,7 @@ class BibleBookListScreen(
                             Column {
                                 books.forEach { book ->
                                     BookRow(
-                                        name = book.name,
+                                        name = bookTitle(book.name),
                                         onClick = {
                                             navigateTo(
                                                 screenFactory = { ChapterPickerScreen(it, book.name) },
