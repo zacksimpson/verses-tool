@@ -117,4 +117,43 @@ class ApiBibleApiTest {
             verses.single().text,
         )
     }
+
+    @Test
+    fun `csb bare q lines indent under q1 and lose their non-breaking spaces`() {
+        // csb psalm 23:1
+        val body = """
+            {"data":{"content":[
+                {"name":"para","type":"tag","attrs":{"style":"q1"},"items":[
+                    {"name":"verse","type":"tag","attrs":{"number":"1"},"items":[{"text":"1","type":"text"}]},
+                    {"text":"The Lord is my\u00a0shepherd;\u00a0","type":"text"}
+                ]},
+                {"name":"para","type":"tag","attrs":{"style":"q"},"items":[
+                    {"text":"I have what I\u00a0need.\u00a0","type":"text"}
+                ]}
+            ]}}
+        """.trimIndent()
+
+        assertEquals(
+            listOf(VerseLine(0, "The Lord is my shepherd;"), VerseLine(1, "I have what I need.")),
+            linesFromVerseText(versesFrom(body).single().text),
+        )
+    }
+
+    @Test
+    fun `a qr refrain indents under its line`() {
+        // csb psalm 136:1
+        val body = """
+            {"data":{"content":[
+                {"name":"para","type":"tag","attrs":{"style":"q1"},"items":[
+                    {"name":"verse","type":"tag","attrs":{"number":"1"},"items":[{"text":"1","type":"text"}]},
+                    {"text":"Give thanks to the Lord, for he is good.","type":"text"}
+                ]},
+                {"name":"para","type":"tag","attrs":{"style":"qr"},"items":[
+                    {"text":"His faithful love endures forever.","type":"text"}
+                ]}
+            ]}}
+        """.trimIndent()
+
+        assertEquals(listOf(0, 1), linesFromVerseText(versesFrom(body).single().text).map { it.indentLevel })
+    }
 }

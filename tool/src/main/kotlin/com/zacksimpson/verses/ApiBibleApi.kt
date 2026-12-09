@@ -20,7 +20,8 @@ internal data class ApiBiblePassageResponse(val data: ApiBiblePassageData = ApiB
 /**
  * parsing logic pulled out of [ApiBibleApi] so it's unit testable without network access.
  * api.bible's json content is a list of usfm-style paragraph blocks: style "q1"/"q2"/"q3"
- * (or bare "q") is a poetry line at that indent, anything else is prose, and a block with
+ * is a poetry line at that indent, and bare "q" is indented too since csb uses it for the
+ * lines under a "q1". "qr" is a refrain, indented the same. anything else is prose, and a block with
  * no verse tag at all (section headings, blank spacers) drops out on its own since it never
  * opens or extends a segment. a verse tag inside a block's items starts a new verse; any
  * other item continues whatever verse is currently open, whether that's earlier in the same
@@ -36,14 +37,15 @@ internal object ApiBibleParsing {
             val items = block["items"] as? JsonArray ?: continue
             val style = block["attrs"]?.jsonObject?.get("style")?.jsonPrimitive?.contentOrNull.orEmpty()
             val isPoetic = style.startsWith("q")
-            val indentLevel = when (style) { "q2" -> 1; "q3" -> 2; else -> 0 }
+            val indentLevel = when (style) { "q", "q2", "qr" -> 1; "q3" -> 2; else -> 0 }
             val line = StringBuilder()
             var firstItem = true
 
             fun flushLine() {
                 if (line.isEmpty() || segments.isEmpty()) return
                 val prefix = if (isPoetic) POETIC_LINE_MARKER + POETIC_INDENT_UNIT.repeat(indentLevel) else ""
-                val text = prefix + line.toString().trim()
+                // csb glues words with non-breaking spaces, which stops lines wrapping between them
+                val text = prefix + line.toString().replace('\u00a0', ' ').trim()
                 line.clear()
                 val last = segments.last()
                 segments[segments.lastIndex] = last.copy(text = if (last.text.isEmpty()) text else "${last.text}\n$text")
