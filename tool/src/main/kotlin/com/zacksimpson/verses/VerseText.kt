@@ -68,8 +68,12 @@ internal fun joinVerseTexts(texts: List<String>): String {
  * line breaks and indentation, plain prose is unaffected.
  */
 @Composable
-fun VerseText(text: String, modifier: Modifier = Modifier) {
+internal fun VerseText(text: String, typeface: ReadingTypeface?, modifier: Modifier = Modifier) {
+    // null until the saved choice loads, skip so default never flashes
+    if (typeface == null) return
+    val wordModifier = Modifier.matchingDefaultLineHeight(typeface)
     val lines = remember(text) { linesFromVerseText(text) }
+    WithTypeface(typeface) {
     Column(modifier = modifier) {
         lines.forEachIndexed { index, line ->
             val words = remember(line.text) { line.text.split(Regex("\\s+")).filter { it.isNotEmpty() } }
@@ -81,9 +85,10 @@ fun VerseText(text: String, modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(VERSE_WORD_VERTICAL_GAP),
             ) {
                 words.forEach { word ->
-                    LightText(text = word, variant = LightTextVariant.Heading)
+                    LightText(text = word, variant = LightTextVariant.Heading, modifier = wordModifier)
                 }
             }
         }
+    }
     }
 }

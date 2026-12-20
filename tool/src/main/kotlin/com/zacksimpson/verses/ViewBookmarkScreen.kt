@@ -71,6 +71,7 @@ class ViewBookmarkScreen(
                                 modifier = Modifier.padding(vertical = 1.5f.gridUnitsAsDp()),
                             ) {
                                 VerseText(
+                                        typeface = rememberReadingTypeface(lightContext.dataStore),
                                     text = bookmark.text,
                                     modifier = Modifier.padding(bottom = 0.5f.gridUnitsAsDp()),
                                 )

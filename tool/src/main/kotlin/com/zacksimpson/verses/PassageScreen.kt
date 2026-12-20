@@ -59,6 +59,10 @@ class PassageScreen(
         // chapter it happens to be in
         val hasNote = remember(notes, reference) { notes.any { it.date == today && it.reference == reference } }
 
+        // null until the first read lands, avoids a flash at the default size
+        val prefs by lightContext.dataStore.data.collectAsState(initial = null)
+        val readingSettings = prefs?.readingTextSettings()
+
         var verses by remember { mutableStateOf(initialVerses) }
         var resolveError by remember { mutableStateOf<String?>(null) }
 
@@ -89,12 +93,17 @@ class PassageScreen(
                     LightTopBar(
                         leftButton = LightBarButton.LightIcon(LightIcons.BACK, onClick = { goBack(Unit) }),
                         center = LightTopBarCenter.Text(reference),
+                        rightButton = LightBarButton.Text(
+                            text = "Aa",
+                            contentDescription = "Text settings",
+                            onClick = { navigateTo(screenFactory = { ReadingTextScreen(it) }) },
+                        ),
                         modifier = Modifier.padding(bottom = 0.5f.gridUnitsAsDp()),
                     )
 
                     val loadedVerses = verses
                     when {
-                        loadedVerses != null -> {
+                        loadedVerses != null && readingSettings != null -> {
                             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                                 LightScrollView(
                                     modifier = Modifier
@@ -120,6 +129,7 @@ class PassageScreen(
                                     ) {
                                         NumberedVerseText(
                                             verses = loadedVerses,
+                                            settings = readingSettings,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .padding(bottom = 0.5f.gridUnitsAsDp()),
@@ -226,34 +236,38 @@ private fun rowGroupsFor(verses: List<VerseSegment>): List<VerseRowGroup> {
     return groups
 }
 
-/** same word-by-word rendering as [VerseText], sized down to paragraph since heading size
- *  is unwieldy for more than one verse. verse numbers sit inline, smaller and unbolded so
- *  they read as markers. poetic lines keep their indentation, and a real paragraph break
- *  gets extra space above it so it doesn't look like a plain wrap. */
+// word by word like verse text, sized by the reading settings. numbers sit inline
 @Composable
-private fun NumberedVerseText(verses: List<VerseSegment>, modifier: Modifier = Modifier) {
+internal fun NumberedVerseText(
+    verses: List<VerseSegment>,
+    settings: ReadingTextSettings,
+    modifier: Modifier = Modifier,
+) {
     val rows = remember(verses) { rowGroupsFor(verses) }
+    val wordModifier = Modifier.matchingDefaultLineHeight(settings.typeface)
+    WithReadingText(settings) {
     Column(modifier = modifier) {
         rows.forEachIndexed { index, row ->
             val topGap = when {
                 index == 0 -> 0.dp
-                row.startsNewParagraph -> PARAGRAPH_VERTICAL_GAP
-                else -> VERSE_WORD_VERTICAL_GAP
+                row.startsNewParagraph -> settings.paragraphGap
+                else -> settings.lineGap
             }
             FlowRow(
                 modifier = Modifier
                     .padding(top = topGap)
                     .padding(start = (row.indentLevel * POETIC_INDENT_GRID_UNITS).gridUnitsAsDp()),
                 horizontalArrangement = Arrangement.spacedBy(VERSE_WORD_HORIZONTAL_GAP),
-                verticalArrangement = Arrangement.spacedBy(VERSE_WORD_VERTICAL_GAP),
+                verticalArrangement = Arrangement.spacedBy(settings.lineGap),
             ) {
                 row.pieces.forEach { piece ->
                     when (piece) {
-                        is VersePiece.Number -> LightText(text = piece.number.toString(), variant = LightTextVariant.Detail)
-                        is VersePiece.Word -> LightText(text = piece.text, variant = LightTextVariant.Paragraph)
+                        is VersePiece.Number -> LightText(text = piece.number.toString(), variant = LightTextVariant.Detail, modifier = wordModifier)
+                        is VersePiece.Word -> LightText(text = piece.text, variant = LightTextVariant.Paragraph, modifier = wordModifier)
                     }
                 }
             }
         }
+    }
     }
 }

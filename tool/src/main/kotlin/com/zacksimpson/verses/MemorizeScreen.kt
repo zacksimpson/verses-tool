@@ -51,6 +51,7 @@ class MemorizeScreen(
     @Composable
     override fun Content() {
         val themeColors by LightThemeController.colors.collectAsState()
+        val typeface = rememberReadingTypeface(lightContext.dataStore)
         val words = remember(verseText) {
             verseText.split(Regex("\\s+")).filter { it.isNotEmpty() }
         }
@@ -92,12 +93,18 @@ class MemorizeScreen(
                             Column(
                                 modifier = Modifier.padding(vertical = 1.5f.gridUnitsAsDp()),
                             ) {
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(VERSE_WORD_HORIZONTAL_GAP),
-                                    verticalArrangement = Arrangement.spacedBy(VERSE_WORD_VERTICAL_GAP),
-                                ) {
-                                    words.forEachIndexed { index, word ->
-                                        BlankableWord(word = word, isBlank = index in blankedIndices)
+                                if (typeface != null) WithTypeface(typeface) {
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(VERSE_WORD_HORIZONTAL_GAP),
+                                        verticalArrangement = Arrangement.spacedBy(VERSE_WORD_VERTICAL_GAP),
+                                    ) {
+                                        words.forEachIndexed { index, word ->
+                                            BlankableWord(
+                                                word = word,
+                                                isBlank = index in blankedIndices,
+                                                lineBox = Modifier.matchingDefaultLineHeight(typeface),
+                                            )
+                                        }
                                     }
                                 }
                                 LightText(
@@ -144,7 +151,7 @@ class MemorizeScreen(
 }
 
 @Composable
-private fun BlankableWord(word: String, isBlank: Boolean) {
+private fun BlankableWord(word: String, isBlank: Boolean, lineBox: Modifier) {
     val lineColor = LightThemeTokens.colors.content
     val strokeWidthPx = with(LocalDensity.current) { 2.dp.toPx() }
 
@@ -155,7 +162,7 @@ private fun BlankableWord(word: String, isBlank: Boolean) {
         variant = LightTextVariant.Heading,
         color = if (isBlank) Color.Transparent else null,
         modifier = if (isBlank) {
-            Modifier.drawBehind {
+            lineBox.drawBehind {
                 val y = size.height - strokeWidthPx / 2
                 drawLine(
                     color = lineColor,
@@ -165,7 +172,7 @@ private fun BlankableWord(word: String, isBlank: Boolean) {
                 )
             }
         } else {
-            Modifier
+            lineBox
         },
     )
 }

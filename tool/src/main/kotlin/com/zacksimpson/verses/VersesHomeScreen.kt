@@ -117,6 +117,7 @@ class VersesHomeScreen(sealedActivity: SealedLightActivity) :
                                     modifier = Modifier.padding(vertical = 1.5f.gridUnitsAsDp()),
                                 ) {
                                     VerseText(
+                                        typeface = rememberReadingTypeface(lightContext.dataStore),
                                         text = mode.text,
                                         modifier = Modifier
                                             .fillMaxWidth()
