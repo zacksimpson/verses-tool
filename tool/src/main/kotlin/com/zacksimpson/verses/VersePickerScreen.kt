@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -234,13 +235,13 @@ private fun RowScope.VerseCell(number: Int, isAnchor: Boolean, onClick: () -> Un
             .padding(vertical = 0.75f.gridUnitsAsDp()),
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // min intrinsic width so the underline matches the number
+        Column(modifier = Modifier.width(IntrinsicSize.Min), horizontalAlignment = Alignment.CenterHorizontally) {
             LightText(text = number.toString(), variant = LightTextVariant.Subtitle)
             Box(
                 modifier = Modifier
-                    .padding(top = 0.2f.gridUnitsAsDp())
-                    .width(14.dp)
-                    .height(2.dp)
+                    .fillMaxWidth()
+                    .height(2.67.dp)
                     .background(if (isAnchor) LightThemeTokens.colors.content else Color.Transparent),
             )
         }
