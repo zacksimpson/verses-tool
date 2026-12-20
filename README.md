@@ -70,3 +70,4 @@ If any of my tools have been useful to you, I'd love to hear from you! Feel free
 * [Crossway](https://www.crossway.org) – for the ESV® Bible text, made available via the [ESV API](https://api.esv.org)
 * [YouVersion Platform](https://platform.youversion.com) – for the NIV® and NASB® Bible translations, made available via the [YouVersion API](https://developers.youversion.com/api/data-exchange)
 * [API.Bible](https://api.bible) – for the NLT®, CSB® and NKJV® Bible translations
+* [Literata](https://github.com/googlefonts/literata) by TypeTogether, used as the serif reading font under the [SIL Open Font License](https://openfontlicense.org)
