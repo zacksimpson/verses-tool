@@ -12,7 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.Preferences
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.SimpleLightScreen
 import com.thelightphone.sdk.ui.LightBarButton
@@ -34,13 +34,17 @@ private val SAMPLE_VERSES = listOf(
     VerseSegment(3, "And God said, \"Let there be light,\" and there was light.", startsNewParagraph = true),
 )
 
-// tap a row to step to the next option, wraps around. preview is live
-class ReadingTextScreen(sealedActivity: SealedLightActivity) : SimpleLightScreen<Unit>(sealedActivity) {
+// tap a row to step to the next option, wraps around. preview is live.
+// initialPrefs is the caller's settled read, shown until our own read lands
+class ReadingTextScreen(
+    sealedActivity: SealedLightActivity,
+    private val initialPrefs: Preferences,
+) : SimpleLightScreen<Unit>(sealedActivity) {
 
     @Composable
     override fun Content() {
         val themeColors by LightThemeController.colors.collectAsState()
-        val prefs by lightContext.dataStore.data.collectAsState(initial = emptyPreferences())
+        val prefs by lightContext.dataStore.data.collectAsState(initial = initialPrefs)
         val scope = rememberCoroutineScope()
         val settings = prefs.readingTextSettings()
 

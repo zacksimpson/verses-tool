@@ -96,7 +96,7 @@ class PassageScreen(
                         rightButton = LightBarButton.Text(
                             text = "Aa",
                             contentDescription = "Text settings",
-                            onClick = { navigateTo(screenFactory = { ReadingTextScreen(it) }) },
+                            onClick = { prefs?.let { loaded -> navigateTo(screenFactory = { ReadingTextScreen(it, loaded) }) } },
                         ),
                         modifier = Modifier.padding(bottom = 0.5f.gridUnitsAsDp()),
                     )
