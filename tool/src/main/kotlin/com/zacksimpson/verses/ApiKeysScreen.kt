@@ -85,7 +85,7 @@ class ApiKeysScreen(sealedActivity: SealedLightActivity) : SimpleLightScreen<Uni
                                     onClick = { openKey(ApiKeyService.ApiBible) },
                                 )
                                 LightText(
-                                    text = "ESV needs its own key. NIV and NASB (1995 or 2020) need a YouVersion key. NLT, " +
+                                    text = "ESV needs its own key. NIV and NASB need a YouVersion key. NLT, " +
                                         "CSB, and NKJV share one API.Bible key. KJV and BSB work without one. " +
                                         "Keys stay on this device.",
                                     variant = LightTextVariant.Fine,
