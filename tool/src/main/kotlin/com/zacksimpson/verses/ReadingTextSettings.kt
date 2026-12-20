@@ -127,11 +127,15 @@ internal fun Modifier.matchingDefaultLineHeight(typeface: ReadingTypeface): Modi
         layout(placeable.width, height) { placeable.placeRelative(0, -shiftUp) }
     }
 
-// null until the first read lands, so callers can skip drawing instead of flashing default
+// last value seen, so later screens start with the real font instead of waiting on a read
+private var lastTypeface: ReadingTypeface? = null
+
+// null only before the very first read in this process
 @Composable
 internal fun rememberReadingTypeface(dataStore: DataStore<Preferences>): ReadingTypeface? {
     val prefs by dataStore.data.collectAsState(initial = null)
-    return prefs?.readingTextSettings()?.typeface
+    prefs?.readingTextSettings()?.typeface?.let { lastTypeface = it }
+    return prefs?.readingTextSettings()?.typeface ?: lastTypeface
 }
 
 // no font family override on the text view, so swap it through a nested theme
