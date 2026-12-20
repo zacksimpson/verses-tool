@@ -43,14 +43,20 @@ import kotlinx.coroutines.launch
 
 /** the translation selection UI, parameterized on which preference it reads/writes and
  *  the top bar title. offers every translation by default, but a caller can pass a
- *  narrower list. */
+ *  narrower list. a family with several editions is one row that opens this same screen
+ *  narrowed to those editions, and [onPicked] tells the parent a pick happened. */
 class TranslationPickerScreen(
     sealedActivity: SealedLightActivity,
     private val title: String,
     private val preferenceKey: Preferences.Key<String>,
     private val currentSelection: (Preferences) -> Translation,
     private val options: List<Translation> = Translation.entries,
+    private val groupEditions: Boolean = true,
+    private val onPicked: () -> Unit = {},
 ) : SimpleLightScreen<Unit>(sealedActivity) {
+
+    // set when the edition screen made a pick, so this one closes too
+    private var childPicked = false
 
     // not rememberCoroutineScope, that one is cancelled while the key screens cover this one
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -62,7 +68,28 @@ class TranslationPickerScreen(
     private fun select(translation: Translation) {
         scope.launch {
             lightContext.dataStore.edit { p -> p[preferenceKey] = translation.name }
+            onPicked()
             goBack(Unit)
+        }
+    }
+
+    /** selects [translation], or sends the user to key signup first if it needs a key */
+    private fun pick(translation: Translation, prefs: Preferences?, onSelecting: () -> Unit) {
+        val service = translation.apiKeyService()
+        if (service != null && prefs?.let(service::isSetIn) != true) {
+            navigateTo(
+                screenFactory = { ApiKeyHelpScreen(it, service, initialKeySet = false) },
+                resultCallback = {
+                    scope.launch {
+                        if (service.isSetIn(lightContext.dataStore.data.first())) {
+                            select(translation)
+                        }
+                    }
+                },
+            )
+        } else {
+            onSelecting()
+            select(translation)
         }
     }
 
@@ -97,33 +124,49 @@ class TranslationPickerScreen(
                                 .padding(start = 1.5f.gridUnitsAsDp()),
                         ) {
                             Column {
-                                options.forEach { translation ->
-                                    TranslationRow(
-                                        translation = translation,
-                                        isSelected = translation == selected,
-                                        onClick = {
-                                            if (!isSelecting) {
-                                                val service = translation.apiKeyService()
-                                                if (service != null && prefs?.let(service::isSetIn) != true) {
-                                                    // straight to the signup/help screen, and
-                                                    // finish the pick here if a key got saved
+                                val groups = if (groupEditions) options.groupBy { it.family }.values.toList() else options.map { listOf(it) }
+                                groups.forEach { group ->
+                                    if (group.size == 1) {
+                                        val translation = group.single()
+                                        TranslationRow(
+                                            heading = translation.label,
+                                            subtitle = translation.displayName,
+                                            isSelected = translation == selected,
+                                            onClick = {
+                                                if (!isSelecting) {
+                                                    pick(translation, prefs) { isSelecting = true }
+                                                }
+                                            },
+                                        )
+                                    } else {
+                                        val current = group.firstOrNull { it == selected }
+                                        TranslationRow(
+                                            heading = group.first().family,
+                                            subtitle = group.first().familyName +
+                                                (current?.edition?.let { " · $it" } ?: ""),
+                                            isSelected = current != null,
+                                            onClick = {
+                                                if (!isSelecting) {
                                                     navigateTo(
-                                                        screenFactory = { ApiKeyHelpScreen(it, service, initialKeySet = false) },
+                                                        screenFactory = {
+                                                            TranslationPickerScreen(
+                                                                it,
+                                                                title = group.first().family,
+                                                                preferenceKey = preferenceKey,
+                                                                currentSelection = currentSelection,
+                                                                options = group,
+                                                                groupEditions = false,
+                                                                onPicked = { childPicked = true },
+                                                            )
+                                                        },
                                                         resultCallback = {
-                                                            scope.launch {
-                                                                if (service.isSetIn(lightContext.dataStore.data.first())) {
-                                                                    select(translation)
-                                                                }
-                                                            }
+                                                            if (childPicked) goBack(Unit)
                                                         },
                                                     )
-                                                } else {
-                                                    isSelecting = true
-                                                    select(translation)
                                                 }
-                                            }
-                                        },
-                                    )
+                                            },
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -135,7 +178,7 @@ class TranslationPickerScreen(
 }
 
 @Composable
-private fun TranslationRow(translation: Translation, isSelected: Boolean, onClick: () -> Unit) {
+private fun TranslationRow(heading: String, subtitle: String, isSelected: Boolean, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -143,7 +186,7 @@ private fun TranslationRow(translation: Translation, isSelected: Boolean, onClic
             .padding(vertical = 1f.gridUnitsAsDp()),
     ) {
         LightText(
-            text = translation.abbreviation,
+            text = heading,
             variant = LightTextVariant.Heading,
         )
         // drawn manually since LightText's underline flag renders too thin to read as a
@@ -151,7 +194,7 @@ private fun TranslationRow(translation: Translation, isSelected: Boolean, onClic
         // instead of stretching across the row
         Column(modifier = Modifier.width(IntrinsicSize.Max)) {
             LightText(
-                text = translation.displayName,
+                text = subtitle,
                 variant = LightTextVariant.Paragraph,
             )
             Box(

@@ -51,7 +51,7 @@ class TranslationsSettingsScreen(
                     Column(modifier = Modifier.padding(horizontal = 1.5f.gridUnitsAsDp())) {
                         SettingsValueRow(
                             label = "Translation",
-                            value = prefs?.selectedTranslation()?.abbreviation ?: initialTranslationAbbreviation,
+                            value = prefs?.selectedTranslation()?.label ?: initialTranslationAbbreviation,
                             onClick = {
                                 navigateTo(
                                     screenFactory = {

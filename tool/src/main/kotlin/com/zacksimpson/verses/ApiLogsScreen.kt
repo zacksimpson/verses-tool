@@ -62,14 +62,14 @@ class ApiLogsScreen(sealedActivity: SealedLightActivity) : SimpleLightScreen<Uni
                                 if (currentPrefs != null) {
                                     translations.forEach { translation ->
                                         StatRow(
-                                            label = "${translation.abbreviation} Calls Today",
+                                            label = "${translation.label} Calls Today",
                                             value = formatAgainstLimit(
                                                 LookupRateLimit.countToday(currentPrefs, translation),
                                                 DAILY_LOOKUP_LIMIT,
                                             ),
                                         )
                                         StatRow(
-                                            label = "${translation.abbreviation} Verses Cached",
+                                            label = "${translation.label} Verses Cached",
                                             value = formatAgainstLimit(
                                                 currentPrefs.cachedVerseCount(translation),
                                                 limit = null,
