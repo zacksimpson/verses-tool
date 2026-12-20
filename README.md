@@ -23,7 +23,7 @@ A focused Bible reading tool for the Light Phone III, built with the official [L
 **Currently Supported:**
 * English Standard Version (ESV)
 * New International Version (NIV)
-* New American Standard Bible (NASB)
+* New American Standard Bible (NASB 2020 and NASB 1995)
 * New Living Translation (NLT)
 * Christian Standard Bible (CSB)
 * New King James Version (NKJV)

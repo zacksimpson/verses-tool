@@ -46,12 +46,17 @@ enum class PublicDomainProvider(val translationId: String, val usageNote: String
     ),
 }
 
+/** [abbreviation] is the same for every edition of a family. [family], [familyName] and
+ *  [edition] drive the grouped picker row, and [label] adds the edition back for settings. */
 enum class Translation(
     val abbreviation: String,
     val displayName: String,
     val source: TranslationSource,
     val copyrightNotice: String,
     val trademarkNotice: String,
+    val family: String = abbreviation,
+    val familyName: String = displayName,
+    val edition: String? = null,
 ) {
     ESV(
         abbreviation = "ESV",
@@ -74,10 +79,26 @@ enum class Translation(
     ),
     NASB(
         abbreviation = "NASB",
-        displayName = "New American Standard Bible",
+        displayName = "New American Standard Bible 2020",
+        family = "NASB",
+        familyName = "New American Standard Bible",
+        edition = "2020",
         source = TranslationSource.YouVersion(versionId = 2692),
         copyrightNotice = "Scripture quotations taken from the (NASB®) New " +
             "American Standard Bible®, Copyright © 1960, 1971, 1977, 1995, 2020 by The Lockman " +
+            "Foundation. Used by permission. All rights reserved. www.Lockman.org",
+        trademarkNotice = "\"NASB\" and \"New American Standard Bible\" are registered trademarks of " +
+            "The Lockman Foundation.",
+    ),
+    NASB95(
+        abbreviation = "NASB",
+        displayName = "New American Standard Bible 1995",
+        family = "NASB",
+        familyName = "New American Standard Bible",
+        edition = "1995",
+        source = TranslationSource.YouVersion(versionId = 100),
+        copyrightNotice = "Scripture quotations taken from the (NASB®) New " +
+            "American Standard Bible®, Copyright © 1960, 1971, 1977, 1995 by The Lockman " +
             "Foundation. Used by permission. All rights reserved. www.Lockman.org",
         trademarkNotice = "\"NASB\" and \"New American Standard Bible\" are registered trademarks of " +
             "The Lockman Foundation.",
@@ -129,8 +150,13 @@ enum class Translation(
             "freely available for any use.",
     );
 
+    val label: String get() = if (edition == null) abbreviation else "$abbreviation $edition"
+
     companion object {
         val DEFAULT = ESV
+
+        /** entries grouped by family, in declaration order */
+        val families: List<List<Translation>> = entries.groupBy { it.family }.values.toList()
 
         /** what a new install starts on, needs no api key */
         val FIRST_RUN = BSB

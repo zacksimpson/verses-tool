@@ -64,7 +64,7 @@ application.)
 ## 7. Get access to NIV and NASB
 Next, we need to add NIV and NASB to your app key.
 Go to **Licensing** in the sidebar, then check the boxes for **Biblica** (this gives
-you NIV) and **Lockman** (this gives you NASB).
+you NIV) and **Lockman** (this gives you NASB, in both the 1995 and 2020 editions).
 
 ![The Licensing page, with Biblica and Lockman checkboxes highlighted](images/youversion/10-licensing-available.jpg)
 

@@ -64,7 +64,7 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : SimpleLightScreen<Un
                                                 TranslationsSettingsScreen(
                                                     it,
                                                     initialTranslationAbbreviation =
-                                                        prefs.selectedTranslation().abbreviation,
+                                                        prefs.selectedTranslation().label,
                                                 )
                                             },
                                         )
